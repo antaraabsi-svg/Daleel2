@@ -211,6 +211,7 @@ dialog{width:100vw;max-width:100vw;margin:auto 0 0;max-height:94vh;max-height:94
 <button class="btn mo" data-press="rcb">↺ صفحة أُغلقت</button>
 <button class="btn" id="un" title="تراجع عن آخر تعديل">↶ تراجع</button>
 <button class="btn" id="exp">حفظ نسخة احتياطية</button>
+<button class="btn" id="pubf">📤 ملف بيانات الموقع (GitHub)</button>
 <button class="btn" id="imp">استرجاع نسخة</button>
 <button class="btn" id="csv">⇩ تصدير Excel</button>
 <button class="btn" id="pr" title="طباعة / حفظ PDF">🖨 تقرير</button>
@@ -613,7 +614,26 @@ try{if(fh&&await fh.requestPermission({mode:'readwrite'})==='granted'){await abW
 fh=await showSaveFilePicker({suggestedName:'دليل-الشباب-والرياضة-نسخة-تلقائية.json',types:[{description:'JSON',accept:{'application/json':['.json']}}]});await IDB.set('fh',fh);await abWrite();toast('✓ فُعّل الحفظ التلقائي في الملف')}catch(e){}}
 $('ab').onclick=abClick;
 IDB.get('fh').then(x=>{if(x){fh=x;x.queryPermission({mode:'readwrite'}).then(p=>{$('ab').textContent=p==='granted'?'💾 النسخ التلقائي مفعّل ✓':'💾 استئناف النسخ التلقائي'})}}).catch(()=>{});
-IDB.get('db').then(t=>{if(!t)return;try{const d=JSON.parse(t);if(d&&Array.isArray(d.items)&&(d.savedAt||0)>(db.savedAt||0)){d.items=d.items.filter(i=>i&&i.id&&i.name);db=d;last=t;render();toast('✓ استُرجعت البيانات من التخزين الموسّع')}}catch(e){}}).catch(()=>{});
+/* ===== بيانات الموقع: ملف dalil-data.json المرفوع بجانب البرنامج ===== */
+const PUBF='dalil-data.json';
+const ih=x=>{const t=JSON.stringify(x);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+t.length.toString(36)};
+const pubMark=d=>({at:d.savedAt||0,h:Object.fromEntries(d.items.map(i=>[i.id,ih(i)])),c:d.cats?ih(d.cats):''});
+function pubMerge(f){const P=db.pub||{at:0,h:{},c:''};if((f.savedAt||0)<=P.at)return null;
+const F=f.items.filter(i=>i&&i.id&&i.name),M=pubMark({...f,items:F}),loc=new Map(db.items.map(i=>[i.id,i])),names=new Set(db.items.map(i=>i.name.trim())),n={add:0,up:0,del:0},had=i=>Object.prototype.hasOwnProperty.call(P.h,i);
+F.forEach(x=>{const L=loc.get(x.id);
+if(L){if(ih(L)!==M.h[x.id]&&(ih(L)===P.h[x.id]||(x.u||0)>(L.u||0))){db.items[db.items.indexOf(L)]=x;n.up++}}
+else if(!had(x.id)&&!names.has(x.name.trim())){db.items.push(x);n.add++}});
+const gone=new Set(db.items.filter(i=>had(i.id)&&!(i.id in M.h)&&ih(i)===P.h[i.id]).map(i=>i.id));
+if(gone.size){db.items=db.items.filter(i=>!gone.has(i.id));db.items.forEach(i=>{if(gone.has(i.parent))i.parent=null});n.del=gone.size}
+if(f.cats&&(!db.cats||ih(db.cats)===P.c))db.cats=f.cats;
+db.pub=M;return n}
+async function pubSync(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch(PUBF+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const f=await r.json();if(!f||!Array.isArray(f.items))throw 0;
+const n=pubMerge(f);if(!n)return;if(sel&&!get(sel))sel=null;persist();render();if(n.add||n.up||n.del)toast(`✓ حُدّثت البيانات من الموقع: جديدة ${n.add} • معدّلة ${n.up} • محذوفة ${n.del}`)}catch(e){toast('⚠ تعذّرت قراءة ملف بيانات الموقع '+PUBF)}}
+$('pubf').onclick=()=>{if(!db.items.length){alert('لا توجد جهات لنشرها. استورد بياناتك أولًا.');return}
+if(!confirm('سيصبح محتوى هذا الملف ظاهرًا لكل من يزور موقعك ('+db.items.length+' جهة بروابطها وعناوينها وهواتفها وملاحظاتها). متابعة؟'))return;
+const d={app:'dalil',savedAt:Date.now(),items:db.items,cats:catList()},t=JSON.stringify(d),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=PUBF;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+db.pub=pubMark(JSON.parse(t));persist();render();toast('✓ نزل الملف '+PUBF+' — ارفعه بجانب البرنامج')};
+IDB.get('db').then(t=>{if(!t)return;try{const d=JSON.parse(t);if(d&&Array.isArray(d.items)&&(d.savedAt||0)>(db.savedAt||0)){d.items=d.items.filter(i=>i&&i.id&&i.name);db=d;last=t;render();toast('✓ استُرجعت البيانات من التخزين الموسّع')}}catch(e){}}).catch(()=>{}).finally(pubSync);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.querySelectorAll('dialog').forEach(d=>{const t=d.querySelector('.dh');if(t&&!t.querySelector('.x')){const b=document.createElement('button');b.className='x';b.type='button';b.setAttribute('aria-label','إغلاق');b.textContent='✕';b.onclick=()=>d.close();t.appendChild(b)}d.addEventListener('click',e=>{if(e.target===d)d.close()})});
 $('csv').onclick=exportCsv;$('pr').onclick=printReport;
