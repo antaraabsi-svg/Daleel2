@@ -200,6 +200,7 @@ body.unsaved{padding-bottom:90px}body.unsaved #toast{bottom:96px}
 .bad{color:var(--danger);font-weight:700;font-size:.8rem;border:1px solid var(--danger);border-radius:999px;padding:0 8px}
 #bad_list a{flex-basis:100%!important;order:5;word-break:break-all}
 #bad_list .pl{flex-wrap:wrap}#bad_list .pl>*{white-space:nowrap;flex-shrink:0}#bad_list a{white-space:normal!important}
+aside .row input.cb{width:20px!important;height:20px;min-height:0;flex:0 0 20px;padding:0;margin:0 0 0 6px}
 </style>
 </head>
 <body>
@@ -712,7 +713,7 @@ if(k==='mb'){e.stopPropagation();$('mn').classList.toggle('on');return}
 if(k==='q'){document.querySelector('aside').scrollIntoView({behavior:'smooth'});$('q').focus({preventScroll:true});return}
 $(k).click()};
 document.querySelectorAll('[data-press]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.press).click()));
-const APPV='36',APPD='2026/11/28';
+const APPV='1',APPD='2026/11/28';
 const linksOf=i=>[...(i.url?[{k:'الموقع الرسمي',u:i.url}]:[]),...(i.platforms||[]).filter(p=>p.url).map(p=>({k:p.k,u:p.url}))];
 const isBad=(i,u)=>(i.bad||[]).includes(url(u));
 function badBtn(i,u){const b=isBad(i,u);return `${b?'<span class="bad">⚠ معطّل</span>':''}<button type="button" class="lnk" data-bad="${i.id}" data-u="${esc(url(u))}">${b?'✓ صار يعمل':'⚠ لا يعمل'}</button>`}
