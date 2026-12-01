@@ -1,0 +1,33 @@
+{
+ "name": "دليل مواقع ومنصات قطاع الشباب والرياضة",
+ "short_name": "دليل القطاع",
+ "description": "مواقع وصفحات قطاع الشباب والرياضة في الجزائر",
+ "lang": "ar",
+ "dir": "rtl",
+ "id": "./dalil.html",
+ "start_url": "./dalil.html",
+ "scope": "./dalil.html",
+ "display": "standalone",
+ "background_color": "#f7f4ec",
+ "theme_color": "#1a4731",
+ "icons": [
+  {
+   "src": "./dalil-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "./dalil-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "./dalil-icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
